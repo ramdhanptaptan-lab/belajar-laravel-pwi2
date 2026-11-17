@@ -5,7 +5,7 @@
     <div class="card-header">Tambah Data Produk</div>
     <div class="card-body">
         <form action="/product" method="POST">
-            @csrf
+        @csrf
             <div class="row">
                 <div class="col-sm-6">
                     <div class="mb-3">

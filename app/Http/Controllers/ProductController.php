@@ -15,7 +15,6 @@ class ProductController extends Controller
             'status_toko' => 'Belum Pasti',
         ];
 
-        // kita gunakan Eloquent ORM, 10 data per halaman, data terbaru di atas
         $data_product = Product::orderBy('id_product', 'desc')->paginate(10);
 
         return view('pages.product.show', [
@@ -31,7 +30,6 @@ class ProductController extends Controller
 
     public function store(Request $request)
     {
-        // kita akan melakukan validasi setiap data yang diinputkan
         $request->validate([
             'name_product'  => 'required|min:4|max:20',
             'stock_product' => 'required|integer|min:0',
@@ -50,42 +48,71 @@ class ProductController extends Controller
             'desc_product.required'  => 'Deskripsi produk wajib diisi.',
         ]);
 
-        // kita tambahkan data yang diinputkan ke dalam database
         Product::create([
             'name_product'  => $request->name_product,
             'stock_product' => $request->stock_product,
             'price_product' => $request->price_product,
             'desc_product'  => $request->desc_product,
-            'id_category'   => rand(1, 3), // category dipilih acak
+            'id_category'   => rand(1, 3),
         ]);
 
-        // pesan ketika data berhasil diinputkan
         return redirect('/product')->with('message', 'Data Berhasil Ditambahkan');
     }
-        public function edit(Product $product)
+
+    public function show($id)
     {
-        return view('pages.product.edit', ['product' => $product]);
+        // detail data sesuai id; 404 kalau tidak ditemukan
+        $produk_detail = Product::findOrFail($id);
+
+        return view('pages.product.detail', [
+            'detail_produk' => $produk_detail,
+        ]);
     }
 
-    public function update(Request $request, Product $product)
+    public function edit($id)
     {
-        $data = $request->validate([
+        // mengambil 1 data spesifik dari id yang dikirim
+        $data_product = Product::findOrFail($id);
+
+        return view('pages.product.editProduct', [
+            'updated_produk' => $data_product,
+        ]);
+    }
+
+    public function update($id, Request $request)
+    {
+        $request->validate([
             'name_product'  => 'required|min:4|max:20',
             'stock_product' => 'required|integer|min:0',
             'price_product' => 'required|integer|min:0',
             'desc_product'  => 'required',
-            'id_category'   => 'required|integer',
+        ], [
+            'name_product.min'       => 'Nama produk minimal 4 karakter.',
+            'name_product.max'       => 'Nama produk maksimal 20 karakter.',
+            'name_product.required'  => 'Nama produk wajib diisi.',
+            'stock_product.required' => 'Stok produk wajib diisi.',
+            'stock_product.integer'  => 'Stok produk harus berupa angka bulat.',
+            'stock_product.min'      => 'Stok produk tidak boleh kurang dari 0.',
+            'price_product.required' => 'Harga produk wajib diisi.',
+            'price_product.integer'  => 'Harga produk harus berupa angka bulat.',
+            'price_product.min'      => 'Harga produk tidak boleh kurang dari 0.',
+            'desc_product.required'  => 'Deskripsi produk wajib diisi.',
         ]);
 
-        $product->update($data);
+        Product::findOrFail($id)->update([
+            'name_product'  => $request->name_product,
+            'stock_product' => $request->stock_product,
+            'price_product' => $request->price_product,
+            'desc_product'  => $request->desc_product,
+        ]);
 
-        return redirect('/product')->with('message', 'Produk berhasil diubah');
+        return redirect('/product')->with('message', 'Data Berhasil Diupdate');
     }
 
-    public function destroy(Product $product)
+    public function destroy($id)
     {
-        $product->delete();
+        Product::findOrFail($id)->delete();
 
-        return redirect('/product')->with('message', 'Produk berhasil dihapus');
+        return redirect('/product')->with('message', 'Data Berhasil Dihapus');
     }
 }
